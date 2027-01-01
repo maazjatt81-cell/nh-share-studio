@@ -1,0 +1,21 @@
+{
+  "name": "nh-share-studio-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "description": "NH Share Studio - mobile-first PWA for WebRTC peer-to-peer file sharing",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --host"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "socket.io-client": "^4.7.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "vite": "^5.4.0"
+  }
+}

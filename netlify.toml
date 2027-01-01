@@ -1,0 +1,8 @@
+# Netlify: frontend deploy.
+# Netlify Environment variables mein VITE_SIGNALING_URL=https://<aapka-render-server>.onrender.com set karein.
+[build]
+  command = "cd frontend && npm install && npm run build"
+  publish = "frontend/dist"
+
+[build.environment]
+  NODE_VERSION = "20"

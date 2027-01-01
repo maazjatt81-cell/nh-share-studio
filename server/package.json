@@ -1,0 +1,25 @@
+{
+  "name": "nh-share-studio-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "NH Share Studio signaling server (Express + Socket.IO). Stores no files.",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js",
+    "test": "node test/smoke.test.js"
+  },
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.7.5"
+  }
+}
