@@ -16,6 +16,24 @@ export default function ReceiveView({ initialCode, onBack }) {
   const [joining, setJoining] = useState(false);
   const [notice, setNotice] = useState('');
   const ctrlRef = useRef(null);
+  const autoSavedFor = useRef(null);
+
+  // Auto-save: transfer complete hote hi sab files browser ke Downloads mein save ho jati hain.
+  // Har file ke beech chhota wait, taake browser multiple downloads ko block na kare.
+  useEffect(() => {
+    if (!snap || snap.status !== 'done' || autoSavedFor.current === snap.rootHash) return;
+    autoSavedFor.current = snap.rootHash;
+    snap.files.forEach((f, i) => {
+      setTimeout(() => {
+        const a = document.createElement('a');
+        a.href = f.url;
+        a.download = f.name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      }, 500 * i);
+    });
+  }, [snap]);
 
   useEffect(() => {
     if (initialCode) join(initialCode);
@@ -166,6 +184,7 @@ export default function ReceiveView({ initialCode, onBack }) {
       {snap && snap.status === 'done' && (
         <div className="card">
           <strong>{t('downloadTitle')}</strong>
+          <p className="muted small">{t('autoSaved')}</p>
           <ul className="queue">
             {snap.files.map((f) => (
               <li key={f.id}>
