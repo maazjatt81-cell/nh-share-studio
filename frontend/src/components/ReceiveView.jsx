@@ -1,31 +1,37 @@
-import { useEffect, useRef, useState } from 'react';
-import { useApp } from '../context.jsx';
-import { SIGNALING_URL } from '../config.js';
-import { ads } from '../lib/ads.js';
-import { formatBytes } from '../lib/format.js';
-import { errorKey } from '../lib/i18n.js';
-import { createReceiver, TERMINAL } from '../lib/transfer.js';
-import TransferProgress from './TransferProgress.jsx';
-import Receipt from './Receipt.jsx';
+import { useEffect, useRef, useState } from "react";
+import { useApp } from "../context.jsx";
+import { SIGNALING_URL } from "../config.js";
+import { ads } from "../lib/ads.js";
+import { formatBytes } from "../lib/format.js";
+import { errorKey } from "../lib/i18n.js";
+import { createReceiver, TERMINAL } from "../lib/transfer.js";
+import TransferProgress from "./TransferProgress.jsx";
+import Receipt from "./Receipt.jsx";
+import { addHistory } from "../lib/history.js";
 
 export default function ReceiveView({ initialCode, onBack }) {
   const { t, mode } = useApp();
-  const [code, setCode] = useState(initialCode || '');
+  const [code, setCode] = useState(initialCode || "");
   const [snap, setSnap] = useState(null);
   const [receipt, setReceipt] = useState(null);
   const [joining, setJoining] = useState(false);
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useState("");
   const ctrlRef = useRef(null);
   const autoSavedFor = useRef(null);
 
   // Auto-save: transfer complete hote hi sab files browser ke Downloads mein save ho jati hain.
   // Har file ke beech chhota wait, taake browser multiple downloads ko block na kare.
   useEffect(() => {
-    if (!snap || snap.status !== 'done' || autoSavedFor.current === snap.rootHash) return;
+    if (
+      !snap ||
+      snap.status !== "done" ||
+      autoSavedFor.current === snap.rootHash
+    )
+      return;
     autoSavedFor.current = snap.rootHash;
     snap.files.forEach((f, i) => {
       setTimeout(() => {
-        const a = document.createElement('a');
+        const a = document.createElement("a");
         a.href = f.url;
         a.download = f.name;
         document.body.appendChild(a);
@@ -47,11 +53,11 @@ export default function ReceiveView({ initialCode, onBack }) {
   async function join(value) {
     const target = String(value ?? code).trim();
     if (!/^\d{6}$/.test(target)) {
-      setNotice(t('err_badcode'));
+      setNotice(t("err_badcode"));
       return;
     }
     ctrlRef.current?.destroy();
-    setNotice('');
+    setNotice("");
     setReceipt(null);
     setSnap(null);
     setJoining(true);
@@ -62,6 +68,7 @@ export default function ReceiveView({ initialCode, onBack }) {
       mode,
       onUpdate: setSnap,
       onDone: (result) => {
+        addHistory(result, "receiver");
         setReceipt(result);
         ads.showInterstitial(); // sirf transfer complete hone ke baad
       },
@@ -87,8 +94,8 @@ export default function ReceiveView({ initialCode, onBack }) {
     ctrlRef.current = null;
     setSnap(null);
     setReceipt(null);
-    setCode('');
-    setNotice('');
+    setCode("");
+    setNotice("");
   }
 
   function goBack() {
@@ -103,15 +110,15 @@ export default function ReceiveView({ initialCode, onBack }) {
     <section className="view">
       <div className="view-head">
         <button type="button" className="ghost" onClick={goBack}>
-          ← {t('back')}
+          ← {t("back")}
         </button>
-        <h2>{t('receiveTitle')}</h2>
+        <h2>{t("receiveTitle")}</h2>
       </div>
 
       {!snap && (
         <div className="card">
           <label className="field-label" htmlFor="pair-code">
-            {t('enterCode')}
+            {t("enterCode")}
           </label>
           <div className="row gap">
             <input
@@ -122,9 +129,11 @@ export default function ReceiveView({ initialCode, onBack }) {
               maxLength={6}
               value={code}
               placeholder="123456"
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              onChange={(e) =>
+                setCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+              }
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && code.length === 6) join();
+                if (e.key === "Enter" && code.length === 6) join();
               }}
             />
             <button
@@ -133,46 +142,54 @@ export default function ReceiveView({ initialCode, onBack }) {
               disabled={joining || code.length !== 6}
               onClick={() => join()}
             >
-              {joining ? t('connecting') : t('join')}
+              {joining ? t("connecting") : t("join")}
             </button>
           </div>
-          <p className="muted">{t('joinHint')}</p>
-          <p className="muted small">{t('featWeb')}</p>
+          <p className="muted">{t("joinHint")}</p>
+          <p className="muted small">{t("featWeb")}</p>
         </div>
       )}
 
-      {joining && !snap && <p className="muted center">{t('connecting')}</p>}
+      {joining && !snap && <p className="muted center">{t("connecting")}</p>}
       {notice && <p className="error">{notice}</p>}
 
-      {snap && snap.status === 'incoming' && (
+      {snap && snap.status === "incoming" && (
         <div className="card">
-          <strong>{t('incomingTitle')}</strong>
+          <strong>{t("incomingTitle")}</strong>
           <ul className="queue">
             {snap.files.map((f) => (
               <li key={f.id}>
                 <span className="fname">{f.relPath}</span>
                 <small>
                   {formatBytes(f.size)}
-                  {f.compressed ? ' · smart' : ''}
+                  {f.compressed ? " · smart" : ""}
                 </small>
               </li>
             ))}
           </ul>
           <small className="muted">
-            {t('totalSize')}: {formatBytes(snap.totalBytes)}
+            {t("totalSize")}: {formatBytes(snap.totalBytes)}
           </small>
           <div className="row gap">
-            <button type="button" className="btn primary" onClick={() => ctrlRef.current?.accept()}>
-              {t('accept')}
+            <button
+              type="button"
+              className="btn primary"
+              onClick={() => ctrlRef.current?.accept()}
+            >
+              {t("accept")}
             </button>
-            <button type="button" className="btn danger" onClick={() => ctrlRef.current?.decline()}>
-              {t('decline')}
+            <button
+              type="button"
+              className="btn danger"
+              onClick={() => ctrlRef.current?.decline()}
+            >
+              {t("decline")}
             </button>
           </div>
         </div>
       )}
 
-      {snap && snap.status !== 'incoming' && (
+      {snap && snap.status !== "incoming" && (
         <TransferProgress
           snap={snap}
           onPause={() => ctrlRef.current?.pause()}
@@ -181,16 +198,16 @@ export default function ReceiveView({ initialCode, onBack }) {
         />
       )}
 
-      {snap && snap.status === 'done' && (
+      {snap && snap.status === "done" && (
         <div className="card">
-          <strong>{t('downloadTitle')}</strong>
-          <p className="muted small">{t('autoSaved')}</p>
+          <strong>{t("downloadTitle")}</strong>
+          <p className="muted small">{t("autoSaved")}</p>
           <ul className="queue">
             {snap.files.map((f) => (
               <li key={f.id}>
                 <span className="fname">{f.relPath}</span>
                 <a className="btn small primary" href={f.url} download={f.name}>
-                  {t('download')}
+                  {t("download")}
                 </a>
               </li>
             ))}
@@ -202,7 +219,7 @@ export default function ReceiveView({ initialCode, onBack }) {
 
       {finished && (
         <button type="button" className="btn primary big" onClick={reset}>
-          {t('newTransfer')}
+          {t("newTransfer")}
         </button>
       )}
     </section>
